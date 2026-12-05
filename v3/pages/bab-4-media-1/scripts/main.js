@@ -180,3 +180,269 @@ function updateProgressUI() {
     btnLanjut.classList.remove('disabled');
   }
 }
+
+const INDONESIA_GEOJSON =
+  "https://ahsa29.github.io/kpu-osm-boundaries-2026/data/2026-10-10b/MapNational.geojson";
+
+// const mapElement = document.getElementById("indo-map");
+// const statusElement = document.getElementById("indo-map-status");
+
+// const map = L.map(mapElement, {
+//   renderer: L.svg({
+//     // padding: 0.5
+//   }),
+
+//   zoomControl: false,
+//   scrollWheelZoom: true,
+
+//   touchZoom: true,
+//   doubleClickZoom: true,
+//   dragging: true,
+
+//   minZoom: 1,
+//   maxZoom: 10,
+//   zoomSnap: 0.25
+//   // }).setView([-2.5, 118], 4);
+// }).setView([0, 0], 10);
+
+
+const mapElement = document.getElementById("indo-map");
+const statusElement = document.getElementById("indo-map-status");
+
+const map = L.map(mapElement, {
+  renderer: L.svg(),
+
+  zoomControl: false,
+  scrollWheelZoom: true,
+  touchZoom: true,
+  doubleClickZoom: true,
+  dragging: true,
+
+  minZoom: 3,
+  maxZoom: 10,
+  zoomSnap: 0.25
+}).setView([-2.5, 118], 4);
+
+// L.control.zoom({
+//   position: "bottomright"
+// }).addTo(map);
+
+// Kontrol zoom.
+L.control.zoom({
+  position: "bottomright"
+}).addTo(map);
+
+// Data batas wilayah dan atribusi.
+const attribution =
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · Geofabrik Indonesia · ODbL 1.0';
+
+// Koordinat contoh lokasi budaya.
+// Silakan sesuaikan dengan titik lokasi acara sebenarnya.
+const culturalPins = [
+  {
+    key: "sumatra",
+    title: "Meugang",
+    region: "Aceh",
+    lat: 5.5483,
+    lng: 95.3238,
+    color: "#ef4444"
+  },
+  {
+    key: "jawa",
+    title: "Grebeg Sudiro",
+    region: "Surakarta",
+    lat: -7.5696,
+    lng: 110.8318,
+    color: "#ef4444"
+  },
+  {
+    key: "kalimantan",
+    title: "Tari Hornbill",
+    region: "Kalimantan Timur",
+    lat: -0.5022,
+    lng: 117.1536,
+    color: "#3b82f6"
+  },
+  {
+    key: "sulawesi",
+    title: "Rambu Solo'",
+    region: "Tana Toraja",
+    lat: -3.0753,
+    lng: 119.7426,
+    color: "#3b82f6"
+  },
+  {
+    key: "bali",
+    title: "Perang Topat",
+    region: "Lingsar, Lombok",
+    lat: -8.5767,
+    lng: 116.1426,
+    color: "#3b82f6"
+  },
+  {
+    key: "papua",
+    title: "Bakar Batu",
+    region: "Wamena",
+    lat: -4.0953,
+    lng: 138.9533,
+    color: "#3b82f6"
+  }
+];
+
+// Membuat isi popup tanpa menyisipkan HTML dari data.
+function createPopup(pin) {
+  const container = document.createElement("div");
+
+  const title = document.createElement("strong");
+  title.textContent = pin.title;
+
+  const region = document.createElement("div");
+  region.textContent = pin.region;
+
+  container.append(title, region);
+
+  return container;
+}
+
+// Membuat semua pin budaya.
+function renderCulturalPins() {
+  const layer = L.layerGroup().addTo(map);
+
+  for (const pin of culturalPins) {
+    const marker = L.circleMarker(
+      [pin.lat, pin.lng],
+      {
+        radius: 7,
+        color: "#ffffff",
+        weight: 3,
+        fillColor: pin.color,
+        fillOpacity: 1,
+        opacity: 1
+      }
+    ).addTo(layer);
+
+    // Label saat hover di desktop.
+    marker.bindTooltip(pin.title, {
+      direction: "top",
+      offset: [0, -9],
+      opacity: 0.95
+    });
+
+    // Label saat diklik atau disentuh.
+    marker.bindPopup(createPopup(pin), {
+      closeButton: true,
+      autoPan: true,
+      maxWidth: 220
+    });
+
+    marker.on("click", () => {
+      if (typeof window.openBudaya === "function") {
+        window.openBudaya(pin.key);
+      }
+    });
+  }
+
+  return layer;
+}
+
+
+// Simpan bounds setelah GeoJSON berhasil dimuat.
+let indonesiaBounds = null;
+let initialFitDone = false;
+
+// Fit hanya setelah ukuran container benar-benar tersedia.
+function fitIndonesiaMap() {
+  if (initialFitDone || !indonesiaBounds) return;
+
+  const width = mapElement.clientWidth;
+  const height = mapElement.clientHeight;
+
+  // Jangan menghitung zoom saat container belum terlihat.
+  if (width < 100 || height < 100) return;
+
+  // Perbarui ukuran internal Leaflet.
+  map.invalidateSize({
+    pan: false,
+    animate: false
+  });
+
+  initialFitDone = true;
+
+  const mobile = width <= 640;
+  const padding = mobile ? 14 : 28;
+
+  // Hitung posisi tengah dan zoom secara otomatis.
+  map.fitBounds(indonesiaBounds, {
+    paddingTopLeft: L.point(padding, padding),
+    paddingBottomRight: L.point(padding, padding),
+
+    // Batas maksimum zoom, bukan zoom wajib.
+    maxZoom: mobile ? 4.5 : 5,
+
+    animate: false
+  });
+}
+
+// Pantau ukuran container, termasuk ketika sebelumnya tersembunyi.
+const mapObserver = new ResizeObserver(() => {
+  map.invalidateSize({
+    pan: false
+  });
+
+  fitIndonesiaMap();
+});
+
+mapObserver.observe(mapElement);
+
+async function initializeIndonesiaMap() {
+  try {
+    const response = await fetch(INDONESIA_GEOJSON);
+
+    if (!response.ok) {
+      throw new Error(`GeoJSON HTTP ${response.status}`);
+    }
+
+    const geojson = await response.json();
+
+    const indonesiaLayer = L.geoJSON(geojson, {
+      interactive: false,
+
+      style: {
+        color: "#94a3b8",
+        weight: 0.7,
+        opacity: 1,
+        fillColor: "#cbd5e1",
+        fillOpacity: 1,
+        lineJoin: "round"
+      }
+    }).addTo(map);
+
+    indonesiaBounds = indonesiaLayer.getBounds();
+
+    if (!indonesiaBounds.isValid()) {
+      throw new Error("Invalid Indonesia GeoJSON bounds");
+    }
+
+    // Debug koordinat geografis.
+    console.log(
+      "Indonesia bounds [west, south, east, north]:",
+      indonesiaBounds.toBBoxString()
+    );
+
+    renderCulturalPins();
+
+    statusElement.hidden = true;
+
+    // Coba fit. Jika container belum terlihat,
+    // ResizeObserver akan menjalankannya saat tersedia.
+    fitIndonesiaMap();
+
+  } catch (error) {
+    console.error("Indonesia map error:", error);
+
+    statusElement.textContent =
+      "Peta gagal dimuat. Periksa GeoJSON dan koneksi.";
+  }
+}
+
+initializeIndonesiaMap();
