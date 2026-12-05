@@ -1,7 +1,6 @@
 
 let videoTimer = null;
 
-const VIDEO_ID = "emZbxgH9U8M";
 const STORAGE_KEY = "bei-bab4-media2";
 
 const steps = [
@@ -73,48 +72,36 @@ const $ = id => document.getElementById(id);
    VIDEO YOUTUBE
 ===================================================== */
 
-window.onYouTubeIframeAPIReady = function () {
-  if (!window.YT || !YT.Player) {
-    $("video-status").textContent = "Video tidak tersedia";
-    return;
-  }
+initYouTubePlayer("bab-4-media-2", {
+  playerVars: {
+    playsinline: 1,
+    rel: 0,
+    modestbranding: 1,
+    cc_load_policy: 1
+  },
+  events: {
+    onReady: function () {
+      $("video-status").textContent = "Siap diputar";
 
-  player = new YT.Player("player", {
-    videoId: VIDEO_ID,
+      if (videoTimer) clearInterval(videoTimer);
 
-    width: "100%",
-    height: "100%",
-
-    playerVars: {
-      playsinline: 1,
-      rel: 0,
-      modestbranding: 1,
-      cc_load_policy: 1
+      videoTimer = setInterval(checkTimestamp, 400);
     },
+    onStateChange: onPlayerStateChange,
+    onError: function (event) {
+      console.error("YouTube Player Error:", event.data);
 
-    events: {
-      onReady: function () {
-        $("video-status").textContent = "Siap diputar";
+      $("video-status").textContent =
+        "Video gagal dimuat (kode " + event.data + ")";
 
-        if (videoTimer) clearInterval(videoTimer);
-
-        videoTimer = setInterval(checkTimestamp, 400);
-      },
-
-      onStateChange: onPlayerStateChange,
-
-      onError: function (event) {
-        console.error("YouTube Player Error:", event.data);
-
-        $("video-status").textContent =
-          "Video gagal dimuat (kode " + event.data + ")";
-
-        $("video-notice").textContent =
-          "Periksa kode error di Console browser.";
-      }
+      $("video-notice").textContent =
+        "Periksa kode error di Console browser.";
     }
-  });
-};
+  },
+  onUnavailable: function () {
+    $("video-status").textContent = "Video tidak tersedia";
+  }
+});
 
 function onPlayerStateChange(event) {
   if (!window.YT) return;

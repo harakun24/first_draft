@@ -99,7 +99,6 @@
                 font-weight: 600;
               }
 
-              /* Gambar Drama */
               .img {
                 width: 100%;
                 aspect-ratio: 16 / 9;
@@ -110,7 +109,12 @@
                 border-radius: 8px;
                 overflow: hidden;
               }
-
+              &:nth-child(1) .img {
+                background-image: url("../../../public/images/matahari.jpeg");
+              }
+              &:nth-child(2) .img {
+                background-image: url("../../../public/images/semar.jpeg");
+              }
               /* Informasi Drama */
               .drama-info {
                 display: flex;

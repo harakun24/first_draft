@@ -1,17 +1,12 @@
 
-function onYouTubeIframeAPIReady() {
-  const pilihan = store.get("bab3-pilihan");
-  player = new YT.Player("player", {
-    width: "100%",
-    height: "100%",
-    videoId: pilihan ? videoList[pilihan] : "",
-    events: {
-      onStateChange: event => {
-        console.log("state", event.data);
-      }
+initYouTubePlayer("bab-3-media-2", {
+  subKey: () => store.get("bab3-pilihan"),
+  events: {
+    onStateChange: event => {
+      console.log("state", event.data);
     }
-  });
-}
+  }
+});
 
 const datas = document.querySelector(".group-list");
 
@@ -93,26 +88,15 @@ async function savePdf() {
   }
 }
 
-const videoList = {
-  ["Drama Mager"]: "t3pjBPl0T9k",
-  ["Drama Antigone"]: "n2evZyaYAe4"
-};
-
 function pilihVideo(val) {
   if (!val) return;
 
   store.set("bab3-pilihan", val);
-  player.cueVideoById(videoList[store.get("bab3-pilihan")]);
-  // if (player && player.loadVideoById) {
-  // }
-  // else {
-  //   player = new YT.Player("player", {
-  //     width: "100%",
-  //     height: "100%",
-  //     videoId: videoList[store.get("bab3-pilihan")]
-  //   });
-  // }
-  console.log(videoList[store.get("bab3-pilihan")])
+  const videoId = getYouTubeId("bab-3-media-2", val);
+  if (player && typeof player.cueVideoById === "function") {
+    player.cueVideoById(videoId);
+  }
+  console.log(videoId)
   goto("persiapan")
 }
 // store.clean()
@@ -120,15 +104,7 @@ if (!store.get("bab3-pilihan"))
   store.set("bab3-pilihan", null);
 else {
   if (player && player.loadVideoById) {
-    player.loadVideoById(videoList[store.get("bab3-pilihan")]);
-  }
-  else {
-
-    // player = new YT.Player("player", {
-    //   width: "100%",
-    //   height: "100%",
-    //   videoId: videoList[store.get("bab3-pilihan")]
-    // });
+    player.loadVideoById(getYouTubeId("bab-3-media-2", store.get("bab3-pilihan")));
   }
 }
 if (!store.get("bab3-persiapan"))

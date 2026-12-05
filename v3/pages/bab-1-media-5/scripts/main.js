@@ -1,11 +1,5 @@
 
-function onYouTubeIframeAPIReady() {
-  player = new YT.Player("player", {
-    videoId: "bZdM7-Zoi6w",
-    width: "100%",
-    height: "100%",
-  });
-}
+initYouTubePlayer("bab-1-media-5");
 
 function jumpSegmen(e) {
   document.querySelector(".segmen.active")?.classList.remove("active");

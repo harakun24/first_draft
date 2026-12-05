@@ -1,11 +1,5 @@
 
-function onYouTubeIframeAPIReady() {
-  player = new YT.Player("player", {
-    videoId: "VoaZKYKsvrg",
-    width: "100%",
-    height: "100%",
-  });
-}
+initYouTubePlayer("bab-1-media-4");
 
 // --- INISIALISASI POOL DRAG & DROP ---
 const datas = document.querySelector(".group-list");

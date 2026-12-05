@@ -96,9 +96,13 @@
 
                 &.red {
                   background-color: #f1f5f9;
+                  background-image: url(../../../public/images/pentas.jpeg);
+                  background-size: cover;
                 }
 
                 &.blue {
+                  background-image: url(../../../public/images/naskah.jpeg);
+                  background-size: cover;
                   background-color: #dbeafe;
                   clip-path: inset(0 calc(100% - var(--split)) 0 0);
                 }

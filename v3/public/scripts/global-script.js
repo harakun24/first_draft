@@ -1,5 +1,25 @@
 const pendingRequests = {};
 
+const youtubeVideos = {
+  "bab-1-media-1": "qDGSQsZxmpI",
+  "bab-1-media-4": "VoaZKYKsvrg",
+  "bab-1-media-5": "bZdM7-Zoi6w",
+  "bab-2-media-1": "xV9_gIO8Zk4",
+  "bab-2-media-2": "n2evZyaYAe4",
+  "bab-2-media-3": "t3pjBPl0T9k",
+  "bab-2-media-4": "e29chVI5HLI",
+  "bab-2-media-5": "rp-cxpxbU_I",
+  "bab-3-media-1": "t3pjBPl0T9k",
+  "bab-3-media-2": {
+    "Drama Mager": "dqmvi9onOps",
+    "Drama Antigone": "niKL2tkM654",
+  },
+  "bab-3-media-5": "yRtz5F2s7j4",
+  "bab-4-media-1": "_oNJRCB5kxY",
+  "bab-4-media-2": "emZbxgH9U8M",
+  "bab-4-media-4": "qns6i_pGdxI",
+};
+
 function fillIcon(el) {
   const path = el.dataset.icon;
   if (!path) return;
@@ -276,6 +296,85 @@ function toggleLink(e) {
 }
 
 const route = ["beranda", "bab-1-media-1", "bab-1-media-4", "bab-1-media-5", "bab-2-media-1", "bab-2-media-2", "bab-2-media-3", "bab-2-media-4", "bab-2-media-5", "bab-3-media-1", "bab-3-media-2", "bab-3-media-3", "bab-3-media-4", "bab-3-media-5", "bab-4-media-1", "bab-4-media-2", "bab-4-media-3", "bab-4-media-4", "bab-4-media-5",];
+
+
+function extractYouTubeId(input) {
+  if (!input || typeof input !== "string") return "";
+  const trimmed = input.trim();
+  if (!trimmed) return "";
+
+  if (!trimmed.includes("://") && !trimmed.includes("/") && !trimmed.includes("?")) {
+    return trimmed;
+  }
+
+  try {
+    const url = new URL(trimmed.startsWith("http") ? trimmed : `https://${trimmed}`);
+    if (url.hostname.includes("youtu.be")) {
+      return url.pathname.split("/").filter(Boolean)[0] || "";
+    }
+    const vParam = url.searchParams.get("v");
+    if (vParam) return vParam;
+
+    const parts = url.pathname.split("/").filter(Boolean);
+    const markerIndex = parts.findIndex(p => ["embed", "shorts", "live", "v"].includes(p));
+    if (markerIndex !== -1 && parts[markerIndex + 1]) {
+      return parts[markerIndex + 1];
+    }
+  } catch {
+    // Abaikan error parsing URL dan coba fallback regex
+  }
+
+  const match = trimmed.match(/(?:youtu\.be\/|v=|\/(?:embed|shorts|live|v)\/)([a-zA-Z0-9_-]{11})/);
+  return match ? match[1] : trimmed;
+}
+
+function getYouTubeId(pageKey, subKey = null) {
+  const entry = youtubeVideos[pageKey];
+  if (!entry) return "";
+
+  if (typeof entry === "object") {
+    const resolvedKey = typeof subKey === "function" ? subKey() : subKey;
+    return resolvedKey ? extractYouTubeId(entry[resolvedKey]) : "";
+  }
+
+  return extractYouTubeId(entry);
+}
+
+function initYouTubePlayer(pageKey, options = {}) {
+  const {
+    elementId = "player",
+    subKey = null,
+    width = "100%",
+    height = "100%",
+    playerVars,
+    events,
+    onUnavailable,
+  } = options;
+
+  const createPlayer = () => {
+    if (player) return;
+    if (!window.YT || !YT.Player) {
+      if (typeof onUnavailable === "function") onUnavailable();
+      return;
+    }
+
+    const config = {
+      videoId: getYouTubeId(pageKey, subKey),
+      width,
+      height,
+    };
+    if (playerVars) config.playerVars = playerVars;
+    if (events) config.events = events;
+
+    player = new YT.Player(elementId, config);
+  };
+
+  window.onYouTubeIframeAPIReady = createPlayer;
+
+  if (window.YT && typeof window.YT.ready === "function") {
+    window.YT.ready(createPlayer);
+  }
+}
 
 function navigate(el) {
   el.addEventListener("click", () => window.location = ("../" + route[el.dataset.link]))

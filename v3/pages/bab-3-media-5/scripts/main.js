@@ -1,12 +1,6 @@
 const datas = document.querySelector(".group-list");
 
-function onYouTubeIframeAPIReady() {
-  player = new YT.Player("player", {
-    videoId: "yRtz5F2s7j4",
-    width: "100%",
-    height: "100%",
-  });
-}
+initYouTubePlayer("bab-3-media-5");
 
 
 function jumpSegmen(e) {

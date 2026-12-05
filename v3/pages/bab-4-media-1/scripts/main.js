@@ -9,22 +9,7 @@ const datas = document.querySelector(".group-list");
 // }
 
 
-function initYouTubePlayer() {
-  if (player) return;
-  player = new YT.Player("player", {
-    videoId: "_oNJRCB5kxY",
-    width: "100%",
-    height: "100%",
-  });
-}
-
-function onYouTubeIframeAPIReady() {
-  initYouTubePlayer();
-}
-
-if (window.YT && typeof window.YT.ready === "function") {
-  YT.ready(initYouTubePlayer);
-}
+initYouTubePlayer("bab-4-media-1");
 
 
 function jumpSegmen(e) {

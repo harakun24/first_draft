@@ -3,16 +3,11 @@ let lastTime = 0;
 let answeredList = [];
 let animId;
 
-function onYouTubeIframeAPIReady() {
-  player = new YT.Player("player", {
-    videoId: "rp-cxpxbU_I",
-    width: "100%",
-    height: "100%",
-    events: {
-      onStateChange: onPlayerStateChange
-    }
-  });
-}
+initYouTubePlayer("bab-2-media-5", {
+  events: {
+    onStateChange: onPlayerStateChange
+  }
+});
 
 const modal = document.querySelector(".modal");
 
