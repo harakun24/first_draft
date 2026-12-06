@@ -100,12 +100,18 @@
               .img {
                 width: 100%;
                 aspect-ratio: 16 / 9;
-                background-color: #e2e8f0;
+                /* background-color: #e2e8f0; */
                 background-repeat: no-repeat;
                 background-position: center;
-                background-size: cover;
                 border-radius: 8px;
                 overflow: hidden;
+                background-size: contain;
+              }
+              &:nth-child(1) .img {
+                background-image: url("../../../public/images/meunasah.png");
+              }
+              &:nth-child(2) .img {
+                background-image: url("../../../public/images/mati.png");
               }
 
               /* Informasi Naskah */
