@@ -455,7 +455,7 @@ function initYouTubePlayer(pageKey, options = {}) {
 }
 
 function navigate(el) {
-  el.addEventListener("click", () => window.location = ("../" + route[el.dataset.link]))
+  el.addEventListener("click", () => window.open("../" + route[el.dataset.link], "_blank"))
 }
 document.querySelectorAll("[data-link]").forEach(el => navigate(el));
 

@@ -341,3 +341,229 @@
     }
   }
 }
+
+.modal.publish-modal {
+  width: min(92vw, 540px);
+  max-height: 90vh;
+  overflow-y: auto;
+  border: none;
+  border-radius: 14px;
+  padding: 24px;
+  background-color: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 20px 30px -10px rgba(15, 23, 42, 0.25);
+
+  &:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 24px;
+    background-color: #ffffff;
+    border-radius: 14px;
+  }
+
+  .publish-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e2e8f0;
+
+    .publish-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #2563eb;
+      margin-bottom: 4px;
+    }
+
+    h3 {
+      width: auto;
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+
+    .publish-close {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #475569;
+
+      div {
+        width: 16px;
+        height: 16px;
+      }
+    }
+  }
+
+  #publish-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .publish-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 10px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+
+    h4 {
+      margin: 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+  }
+
+  .publish-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .publish-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 0.88rem;
+
+      &:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+      }
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 92px;
+    }
+  }
+
+  .publish-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 4px;
+
+    .btn-cancel {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+      color: #475569;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .btn-pdf {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      background-color: #2563eb;
+      color: #ffffff;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+
+      div {
+        width: 16px;
+        height: 16px;
+      }
+    }
+  }
+
+  @media (max-width: 560px) {
+    padding: 16px;
+
+    &:popover-open {
+      padding: 16px;
+    }
+
+    .publish-row {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+#publish-report {
+  display: none;
+  position: static;
+  left: 0;
+  padding: 24px;
+
+  h3 {
+    border-left: none;
+    padding: 0;
+  }
+
+  p {
+    opacity: 1;
+    text-align: left;
+  }
+
+  table {
+    text-align: left;
+    border: 1px solid #cbd5e1;
+
+    th,
+    td {
+      text-align: left;
+      padding: 12px 14px;
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+    }
+
+    th {
+      background-color: #f1f5f9;
+    }
+  }
+}
+
+@media print {
+  body.print-publish .table:not(#publish-report) {
+    display: none !important;
+  }
+
+  body.print-publish #publish-report {
+    display: block !important;
+    position: static !important;
+    left: 0 !important;
+    width: 100% !important;
+  }
+}

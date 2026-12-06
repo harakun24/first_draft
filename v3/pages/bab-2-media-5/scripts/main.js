@@ -313,3 +313,47 @@ function prevView() {
   document.querySelector("[data-view='1']").classList.add("active");
   document.querySelector("[data-view='2']").classList.remove("active");
 }
+
+function publish() {
+  try {
+    player?.pauseVideo?.();
+  } catch {}
+  document.getElementById("publish-modal")?.showPopover();
+}
+
+function closePublishModal() {
+  document.getElementById("publish-modal")?.hidePopover();
+}
+
+function savePublishPdf(e) {
+  e.preventDefault();
+
+  const nama = document.getElementById("pub-nama")?.value.trim() || "";
+  const kelas = document.getElementById("pub-kelas")?.value.trim() || "";
+  const presensi = document.getElementById("pub-presensi")?.value.trim() || "";
+  const judul = document.getElementById("pub-judul")?.value.trim() || "";
+  const deskripsi = document.getElementById("pub-deskripsi")?.value.trim() || "";
+
+  if (!nama || !kelas || !presensi || !judul || !deskripsi) {
+    alert("Mohon lengkapi seluruh data identitas peserta dan persiapan materi unggahan.");
+    return;
+  }
+
+  const report = document.getElementById("publish-report");
+  if (!report) return;
+
+  report.querySelector(".value.nama").textContent = nama;
+  report.querySelector(".value.kelas").textContent = kelas;
+  report.querySelector(".value.presensi").textContent = presensi;
+  report.querySelector(".value.date-txt").textContent = getDate();
+  report.querySelector(".rep-judul").textContent = judul;
+  report.querySelector(".rep-deskripsi").textContent = deskripsi;
+
+  closePublishModal();
+
+  document.body.classList.add("print-publish");
+  printPage();
+  setTimeout(() => {
+    document.body.classList.remove("print-publish");
+  }, 800);
+}

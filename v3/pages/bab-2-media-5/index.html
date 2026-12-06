@@ -66,10 +66,10 @@
               data-icon="../../public/feather/chevron-right.svg"></div>
           </div>
 
-          <!-- <button class="next pointer" onclick="nextView()">
-    <div data-icon="../../public/feather/external-link.svg"></div>
-    <b>Mulai Koreksi</b>
-  </button> -->
+          <button class="next pointer" onclick="publish()">
+            <div data-icon="../../public/feather/external-link.svg"></div>
+            <b>Simulasi Publikasi</b>
+          </button>
         </div>
         <div id="player"></div>
       </div>
@@ -316,6 +316,153 @@
         <span> [Kota, dd/mm/yyyy] </span>
         <b><u>BEI 2026</u></b>
         <span>Fasilitator</span>
+      </div>
+    </div>
+    <div id="publish-modal" class="modal publish-modal" popover>
+      <div class="publish-modal-header">
+        <div>
+          <span class="publish-tag">SIMULASI UPLOAD FILM</span>
+          <h3>Laporan Publikasi Film Pendek melalui Media Digital</h3>
+        </div>
+        <button
+          type="button"
+          class="publish-close pointer"
+          onclick="closePublishModal()"
+          title="Tutup">
+          <div data-icon="../../public/feather/x.svg"></div>
+        </button>
+      </div>
+
+      <form id="publish-form" onsubmit="savePublishPdf(event)">
+        <div class="publish-section">
+          <h4>Identitas Peserta Didik</h4>
+          <div class="publish-field">
+            <label for="pub-nama">Nama Peserta</label>
+            <input
+              type="text"
+              id="pub-nama"
+              required
+              placeholder="Contoh: Ahmad Fauzi" />
+          </div>
+          <div class="publish-row">
+            <div class="publish-field">
+              <label for="pub-kelas">Kelas</label>
+              <input
+                type="text"
+                id="pub-kelas"
+                required
+                placeholder="Contoh: XII IPA 1" />
+            </div>
+            <div class="publish-field">
+              <label for="pub-presensi">Nomor Presensi</label>
+              <input
+                type="text"
+                id="pub-presensi"
+                required
+                placeholder="Contoh: 07" />
+            </div>
+          </div>
+        </div>
+
+        <div class="publish-section">
+          <h4>Persiapan Materi Unggahan</h4>
+          <div class="publish-field">
+            <label for="pub-judul">Judul Film</label>
+            <input
+              type="text"
+              id="pub-judul"
+              required
+              placeholder="Masukkan judul film pendek" />
+          </div>
+          <div class="publish-field">
+            <label for="pub-deskripsi">Deskripsi</label>
+            <textarea
+              id="pub-deskripsi"
+              rows="4"
+              required
+              placeholder="Tuliskan deskripsi / sinopsis singkat film pendek..."></textarea>
+          </div>
+        </div>
+
+        <div class="publish-actions">
+          <button
+            type="button"
+            class="btn-cancel pointer"
+            onclick="closePublishModal()">
+            Batal
+          </button>
+          <button type="submit" class="btn-pdf pointer">
+            <div data-icon="../../public/feather/download.svg"></div>
+            <span>Simpan PDF</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div id="publish-report" class="table report-document">
+      <div class="report-header">
+        <div class="header-titles">
+          <h2>BAHASA INDONESIA TINGKAT LANJUT</h2>
+          <p class="subtitle">SMA/MA Kelas XII — Modul Edukasi Digital</p>
+        </div>
+        <div class="header-divider"></div>
+      </div>
+
+      <div class="document-title">
+        <h3>LAPORAN PUBLIKASI FILM PENDEK MELALUI MEDIA DIGITAL</h3>
+        <span class="doc-code">Simulasi Upload Film Pendek</span>
+      </div>
+
+      <div class="identity-card">
+        <div class="id-row">
+          <span class="label">Nama Peserta</span>
+          <span class="colon">:</span>
+          <strong class="value nama">-</strong>
+        </div>
+        <div class="id-row">
+          <span class="label">Kelas</span>
+          <span class="colon">:</span>
+          <strong class="value kelas">-</strong>
+        </div>
+        <div class="id-row">
+          <span class="label">Nomor Presensi</span>
+          <span class="colon">:</span>
+          <strong class="value presensi">-</strong>
+        </div>
+        <div class="id-row">
+          <span class="label">Tanggal Cetak</span>
+          <span class="colon">:</span>
+          <span class="value date-txt">DD/MM/YYYY</span>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 180px">Persiapan Materi Unggahan</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Judul Film</strong></td>
+              <td class="rep-judul">-</td>
+            </tr>
+            <tr>
+              <td><strong>Deskripsi</strong></td>
+              <td class="rep-deskripsi" style="white-space: pre-wrap">-</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="report-footer">
+        <div class="footer-note">
+          <p>
+            <em>*Dokumen ini diterbitkan secara otomatis oleh sistem BEI.</em>
+          </p>
+        </div>
       </div>
     </div>
     <script src="../../public/scripts/iframe_api.js"></script>
