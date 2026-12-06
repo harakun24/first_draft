@@ -125,11 +125,22 @@ function renderProfile() {
 }
 function renderCertificate() {
     const i = profileIndex(); if (i === null || !state.done.every(Boolean)) return false;
+    const dateText = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(new Date());
+    const identityText = `Kelas ${state.identity.className} · Nomor absen ${state.identity.number}`;
+    const profileText = chapters[i].profile + " — " + chapters[i].badge;
+
     $("certificateName").textContent = state.identity.name;
-    $("certificateIdentity").textContent = `Kelas ${state.identity.className} · Nomor absen ${state.identity.number}`;
-    $("certificateProfile").textContent = chapters[i].profile + " — " + chapters[i].badge;
-    $("certificateDate").textContent = "Tanggal refleksi: " + new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(new Date());
-    renderBars($("certificateScores"), true); return true;
+    $("certificateIdentity").textContent = identityText;
+    $("certificateProfile").textContent = profileText;
+    $("certificateDate").textContent = "Tanggal refleksi: " + dateText;
+    renderBars($("certificateScores"), true);
+
+    if ($("printName")) $("printName").textContent = state.identity.name;
+    if ($("printIdentity")) $("printIdentity").textContent = identityText;
+    if ($("printProfile")) $("printProfile").textContent = profileText;
+    if ($("printDate")) $("printDate").textContent = "Tanggal refleksi: " + dateText;
+    if ($("printScores")) renderBars($("printScores"), true);
+    return true;
 }
 function start(event) {
     event.preventDefault();
@@ -173,7 +184,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("backToMapFromProfile").addEventListener("click", returnMap);
     $("goCertificate").addEventListener("click", () => { if (renderCertificate()) screen("certificate"); });
     $("backProfile").addEventListener("click", () => { renderProfile(); screen("profile"); });
-    $("printCertificate").addEventListener("click", () => { if (renderCertificate()) window.print(); });
+    $("printCertificate").addEventListener("click", () => { if (renderCertificate()) printPage(); });
     $("clearData").addEventListener("click", clearData);
     $("backMap").textContent = "← Kembali ke Peta";
     renderMap();

@@ -32,7 +32,7 @@
     <main class="main">
       <div class="view active m5-layout" data-view="1">
         <aside class="segmen-tab">
-          <b>DAFTAR SEGMEN</b>
+          <h3 class="nav-title">Daftar Segmen</h3>
           <button class="segmen active" data-step="identity" type="button">
             <span>01 · Identitas Siswa</span
             ><span data-icon="../../public/feather/user.svg"></span>
@@ -278,7 +278,7 @@
               <span class="status-pill">Selesai</span>
             </div>
             <div class="m5-certificate" id="certificatePaper">
-              <p class="eyebrow">PUSBUK · PERJALANAN REFLEKSI</p>
+              <p class="eyebrow">BEI 2026 · PERJALANAN REFLEKSI</p>
               <div class="m5-certificate-star">✦</div>
               <h1>SERTIFIKAT REFLEKSI</h1>
               <p>Apresiasi atas perjalanan mengenali kekuatan kepenulisan</p>
@@ -290,7 +290,7 @@
               <h3 id="certificateProfile"></h3>
               <div id="certificateScores"></div>
               <p id="certificateDate"></p>
-              <footer>PUSBUK · Refleksi · Apresiasi · Bertumbuh</footer>
+              <footer>BEI 2026 · Refleksi · Apresiasi · Bertumbuh</footer>
             </div>
             <div class="m5-actions no-print">
               <button class="m5-button secondary" id="backProfile">
@@ -305,6 +305,30 @@
         </section>
       </div>
     </main>
+
+    <div class="footer">
+      <p>&copy; BEI 2026</p>
+    </div>
+
+    <div id="certificatePrint" class="table m5-cert-print">
+      <div class="cert-frame">
+        <p class="cert-eyebrow">BEI 2026 · BAHASA INDONESIA TINGKAT LANJUT</p>
+        <div class="cert-star">✦</div>
+        <h1>SERTIFIKAT REFLEKSI</h1>
+        <p class="cert-subtitle">
+          Apresiasi atas perjalanan mengenali kekuatan kepenulisan dari Bab I hingga Bab IV
+        </p>
+        <hr />
+        <p class="cert-label">Diberikan kepada</p>
+        <h2 id="printName">-</h2>
+        <p class="cert-identity" id="printIdentity">-</p>
+        <p class="cert-label">Profil kepenulisan utama</p>
+        <h3 id="printProfile">-</h3>
+        <div id="printScores" class="cert-scores"></div>
+        <p class="cert-date" id="printDate">-</p>
+        <footer>BEI 2026 · Refleksi · Apresiasi · Bertumbuh</footer>
+      </div>
+    </div>
 
     <script src="../../public/scripts/global-script.js"></script>
     <script src="./scripts/main.js"></script>
