@@ -1838,7 +1838,7 @@
   .m4-layout > .segmen-tab {
     display: grid;
 
-    grid-template-columns: repeat(6, minmax(165px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-rows: auto;
 
     gap: 8px;
@@ -1848,13 +1848,7 @@
 
     padding: 12px;
 
-    overflow-x: auto;
-    overflow-y: hidden;
-
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x proximity;
-    scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 transparent;
+    overflow-x: visible;
   }
 
   .m4-layout > .segmen-tab > b,
@@ -2223,7 +2217,7 @@
 
 @media (max-width: 380px) and (orientation: portrait) {
   .m4-layout > .segmen-tab {
-    grid-template-columns: repeat(6, minmax(150px, 1fr));
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .m4-layout > .content-column {

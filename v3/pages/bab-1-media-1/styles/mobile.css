@@ -1,2 +1,9 @@
 body {
 }
+
+#top-group {
+  display: none;
+}
+#bottom-group {
+  display: block;
+}

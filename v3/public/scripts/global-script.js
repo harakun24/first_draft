@@ -1,23 +1,24 @@
 const pendingRequests = {};
 
 const youtubeVideos = {
-  "bab-1-media-1": "qDGSQsZxmpI",
-  "bab-1-media-4": "VoaZKYKsvrg",
-  "bab-1-media-5": "bZdM7-Zoi6w",
+  "bab-1-media-1": "-0h2z_4cY0I",
+  "bab-1-media-4": "YYBKeaDYFDA",
+  "bab-1-media-5": "H5OKrdUvTYg",
   "bab-2-media-1": "xV9_gIO8Zk4",
   "bab-2-media-2": "n2evZyaYAe4",
-  "bab-2-media-3": "t3pjBPl0T9k",
-  "bab-2-media-4": "e29chVI5HLI",
-  "bab-2-media-5": "rp-cxpxbU_I",
+  "bab-2-media-3": "KCEPmdD7Z-M",
+  "bab-2-media-4": "wINV4eM32KU",
+  "bab-2-media-5": "4XhacFzeb3w",
   "bab-3-media-1": "t3pjBPl0T9k",
   "bab-3-media-2": {
     "Drama Mager": "dqmvi9onOps",
     "Drama Antigone": "niKL2tkM654",
   },
-  "bab-3-media-5": "yRtz5F2s7j4",
+  "bab-3-media-5": "QroKSPH29fk",
   "bab-4-media-1": "_oNJRCB5kxY",
   "bab-4-media-2": "emZbxgH9U8M",
-  "bab-4-media-4": "qns6i_pGdxI",
+  "bab-4-media-3": "MpHQ0gMlpaI",
+  "bab-4-media-4": "sJBDGNwQbs8",
 };
 
 function fillIcon(el) {
@@ -248,6 +249,83 @@ const observer = new MutationObserver(m => {
 })
 
 observer.observe(document.body, { childList: true, subtree: true });
+
+function initSegmenTabs() {
+  const mobileMq = window.matchMedia("(max-width: 900px)");
+
+  document.querySelectorAll(".segmen-tab").forEach(tab => {
+    if (tab.dataset.segmenReady) return;
+    tab.dataset.segmenReady = "true";
+
+    const titleEl = tab.querySelector(".nav-title, :scope > b");
+    const titleText = titleEl?.textContent.trim() || "Daftar Segmen";
+
+    const toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.className = "segmen-toggle";
+    toggleBtn.innerHTML = `
+      <span class="segmen-toggle-meta">
+        <span class="segmen-toggle-title"></span>
+        <span class="segmen-toggle-current"></span>
+      </span>
+      <span class="segmen-toggle-action">
+        <span class="segmen-toggle-label">Buka</span>
+        <span class="segmen-toggle-icon" data-icon="../../public/feather/chevron-down.svg"></span>
+      </span>
+    `;
+    toggleBtn.querySelector(".segmen-toggle-title").textContent = titleText;
+
+    const currentEl = toggleBtn.querySelector(".segmen-toggle-current");
+    const labelEl = toggleBtn.querySelector(".segmen-toggle-label");
+
+    const syncActiveLabel = () => {
+      const activeSeg = tab.querySelector(".segmen.active");
+      const activeText = activeSeg?.querySelector("span")?.textContent.trim()
+        || activeSeg?.textContent.trim()
+        || "";
+      if (currentEl.textContent !== activeText) {
+        currentEl.textContent = activeText;
+      }
+    };
+
+    const setMinimized = (minimized) => {
+      tab.classList.toggle("is-minimized", minimized);
+      toggleBtn.setAttribute("aria-expanded", String(!minimized));
+      labelEl.textContent = minimized ? "Buka" : "Tutup";
+    };
+
+    toggleBtn.addEventListener("click", () => {
+      setMinimized(!tab.classList.contains("is-minimized"));
+    });
+
+    tab.prepend(toggleBtn);
+    setMinimized(true);
+    syncActiveLabel();
+
+    const segmenObserver = new MutationObserver((mutations) => {
+      const hasRelevantChange = mutations.some(m => !toggleBtn.contains(m.target));
+      if (hasRelevantChange) syncActiveLabel();
+    });
+    segmenObserver.observe(tab, {
+      attributes: true,
+      attributeFilter: ["class"],
+      subtree: true,
+    });
+
+    const handleViewportChange = (e) => {
+      if (e.matches) {
+        setMinimized(true);
+      }
+    };
+    if (typeof mobileMq.addEventListener === "function") {
+      mobileMq.addEventListener("change", handleViewportChange);
+    } else if (typeof mobileMq.addListener === "function") {
+      mobileMq.addListener(handleViewportChange);
+    }
+  });
+}
+
+initSegmenTabs();
 
 const placeholder = document.querySelector(".title-page");
 placeholder.querySelector("h4").textContent = document.title.split(" | ")[0];

@@ -25,6 +25,15 @@ function jumpSegmen(e) {
   document.querySelector(".area." + view).classList.add("active");
 
   if (typeof store !== 'undefined') store.add("cv-state", view);
+
+  const segmenTab = e.currentTarget.closest(".segmen-tab");
+  if (
+    segmenTab &&
+    window.matchMedia("(max-width: 900px)").matches &&
+    !segmenTab.classList.contains("is-minimized")
+  ) {
+    segmenTab.querySelector(".segmen-toggle")?.click();
+  }
 }
 
 // Otomatis klik tab video di awal
@@ -46,15 +55,178 @@ document.addEventListener("DOMContentLoaded", () => {
     randoM.forEach(e => datas.appendChild(e));
   }
 
-  // Tambahkan event klik interaktif untuk mendukung pengguna Mobile (Tap-to-Place)
+  // Tambahkan event klik & touch drag-drop untuk mendukung pengguna Mobile
   document.querySelectorAll(".item").forEach(item => {
     item.addEventListener("click", handleItemTouchSelect);
+    initTouchDrag(item);
   });
 
   document.querySelectorAll(".slot").forEach(slot => {
     slot.addEventListener("click", handleSlotTouchDrop);
   });
 });
+
+// --- TOUCH DRAG & DROP UNTUK MOBILE ---
+function initTouchDrag(item) {
+  let startX = 0;
+  let startY = 0;
+  let offsetX = 0;
+  let offsetY = 0;
+  let isDragging = false;
+  let gestureDecided = false;
+  let holdTimer = null;
+  let ghostEl = null;
+  let activeDropTarget = null;
+
+  const clearDropHighlight = () => {
+    if (activeDropTarget) {
+      activeDropTarget.classList.remove("drag-over");
+      activeDropTarget = null;
+    }
+  };
+
+  const startDrag = (clientX, clientY) => {
+    if (isDragging) return;
+    isDragging = true;
+    gestureDecided = true;
+
+    const rect = item.getBoundingClientRect();
+    offsetX = clientX - rect.left;
+    offsetY = clientY - rect.top;
+
+    ghostEl = item.cloneNode(true);
+    ghostEl.classList.remove("selected-for-touch");
+    Object.assign(ghostEl.style, {
+      position: "fixed",
+      left: `${rect.left}px`,
+      top: `${rect.top}px`,
+      width: `${rect.width}px`,
+      margin: "0",
+      zIndex: "9999",
+      pointerEvents: "none",
+      opacity: "0.92",
+      boxShadow: "0 14px 28px rgba(15, 23, 42, 0.22)",
+      transform: "scale(1.04)",
+      backgroundColor: "#ffffff",
+      border: "1.5px solid #2563eb",
+      borderRadius: "8px",
+      padding: "10px 14px",
+      fontSize: "0.85rem",
+      fontWeight: "600",
+      color: "#1e3a8a",
+    });
+    document.body.appendChild(ghostEl);
+
+    item.classList.add("is-touch-dragging");
+    document.querySelectorAll(".item").forEach(el => el.classList.remove("selected-for-touch"));
+    selectedTouchItem = null;
+  };
+
+  const moveGhost = (clientX, clientY) => {
+    if (!ghostEl) return;
+    ghostEl.style.left = `${clientX - offsetX}px`;
+    ghostEl.style.top = `${clientY - offsetY}px`;
+
+    const elUnder = document.elementFromPoint(clientX, clientY);
+    const dropTarget = elUnder?.closest(".slots .slot[data-target], [data-pool]");
+
+    if (dropTarget !== activeDropTarget) {
+      clearDropHighlight();
+      if (dropTarget) {
+        dropTarget.classList.add("drag-over");
+        activeDropTarget = dropTarget;
+      }
+    }
+  };
+
+  const cleanupTouchDrag = () => {
+    clearTimeout(holdTimer);
+    holdTimer = null;
+    clearDropHighlight();
+    item.classList.remove("is-touch-dragging");
+    if (ghostEl) {
+      ghostEl.remove();
+      ghostEl = null;
+    }
+  };
+
+  item.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    startX = touch.clientX;
+    startY = touch.clientY;
+    isDragging = false;
+    gestureDecided = false;
+
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(() => {
+      if (!gestureDecided) {
+        startDrag(touch.clientX, touch.clientY);
+      }
+    }, 150);
+  }, { passive: true });
+
+  item.addEventListener("touchmove", (e) => {
+    if (e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    const dx = touch.clientX - startX;
+    const dy = touch.clientY - startY;
+
+    if (!isDragging && !gestureDecided) {
+      if (Math.hypot(dx, dy) < 8) return;
+
+      const inHorizontalPool = Boolean(item.closest("[data-pool]"));
+      if (inHorizontalPool && Math.abs(dx) >= Math.abs(dy)) {
+        // Biarkan scroll horizontal pool berjalan normal
+        gestureDecided = true;
+        clearTimeout(holdTimer);
+        return;
+      }
+
+      clearTimeout(holdTimer);
+      startDrag(touch.clientX, touch.clientY);
+    }
+
+    if (isDragging) {
+      e.preventDefault();
+      moveGhost(touch.clientX, touch.clientY);
+    }
+  }, { passive: false });
+
+  item.addEventListener("touchend", (e) => {
+    if (!isDragging) {
+      cleanupTouchDrag();
+      return;
+    }
+
+    e.preventDefault();
+    const touch = e.changedTouches[0];
+    const elUnder = document.elementFromPoint(touch.clientX, touch.clientY);
+    const targetSlot = elUnder?.closest(".slots .slot[data-target]");
+    const targetPool = elUnder?.closest("[data-pool], .pool");
+    const pool = document.querySelector("[data-pool]");
+
+    cleanupTouchDrag();
+
+    if (targetSlot && pool) {
+      if (targetSlot.children.length > 0 && targetSlot.children[0] !== item) {
+        pool.appendChild(targetSlot.children[0]);
+      }
+      targetSlot.appendChild(item);
+      cleanupInteraction();
+    } else if (targetPool && pool) {
+      pool.appendChild(item);
+      cleanupInteraction();
+    }
+
+    isDragging = false;
+  }, { passive: false });
+
+  item.addEventListener("touchcancel", () => {
+    cleanupTouchDrag();
+    isDragging = false;
+  });
+}
 
 // --- 1. DESKTOP DRAG AND DROP API ---
 function drag(e) {
@@ -142,7 +314,7 @@ function updateCounter() {
 }
 
 function resetValue() {
-  document.querySelectorAll("[data-target]").forEach(e => {
+  document.querySelectorAll(".slots .slot[data-target]").forEach(e => {
     e.classList.remove('correct', 'wrong');
   });
   document.querySelectorAll(".label").forEach(e => {
@@ -152,17 +324,108 @@ function resetValue() {
   });
 }
 
+const correctSound = new Audio("../../public/sounds/correct.mp3");
+
 function validate() {
-  document.querySelectorAll('[data-target]').forEach(slot => {
+  let correctCount = 0;
+  let wrongCount = 0;
+  let emptyCount = 0;
+  const results = [];
+
+  document.querySelectorAll('.slots .slot[data-target]').forEach(slot => {
+    const slotNumber = slot.dataset.target;
     const item = slot.children[0];
+    slot.classList.remove("correct", "wrong");
+
     if (item) {
-      const isCorrect = item.dataset.item == slot.dataset.target;
-      slot.classList.toggle(isCorrect ? "correct" : "wrong", true);
+      const isCorrect = item.dataset.item == slotNumber;
+      slot.classList.add(isCorrect ? "correct" : "wrong");
+      if (isCorrect) correctCount++;
+      else wrongCount++;
+
+      results.push({
+        slotNumber,
+        label: item.textContent.trim(),
+        status: isCorrect ? "correct" : "wrong",
+        statusText: isCorrect ? "Benar" : "Salah",
+      });
     } else {
-      slot.classList.remove("correct", "wrong");
+      emptyCount++;
+      results.push({
+        slotNumber,
+        label: "Belum diisi",
+        status: "empty",
+        statusText: "Kosong",
+      });
     }
   });
+
   counting();
+
+  correctSound.currentTime = 0;
+  correctSound.play().catch(() => {});
+
+  const total = results.length;
+  const titleEl = document.getElementById("result-modal-title");
+  const descEl = document.getElementById("result-modal-desc");
+  const summaryEl = document.getElementById("result-summary");
+  const listEl = document.getElementById("result-list");
+  const modalEl = document.getElementById("result-modal");
+
+  if (titleEl) {
+    titleEl.textContent = correctCount === total
+      ? "Hebat! Semua Jawaban Benar"
+      : "Hasil Pemeriksaan Jawaban";
+  }
+  if (descEl) {
+    descEl.textContent = correctCount === total
+      ? "Seluruh urutan bagian surat lamaran kerja sudah tepat."
+      : "Periksa kembali bagian surat yang masih salah atau belum diisi.";
+  }
+
+  if (summaryEl) {
+    summaryEl.innerHTML = "";
+    const pills = [
+      { cls: "correct", text: `Benar: ${correctCount}` },
+      { cls: "wrong", text: `Salah: ${wrongCount}` },
+    ];
+    if (emptyCount > 0) {
+      pills.push({ cls: "empty", text: `Kosong: ${emptyCount}` });
+    }
+    pills.forEach(({ cls, text }) => {
+      const pill = document.createElement("span");
+      pill.className = `summary-pill ${cls}`;
+      pill.textContent = text;
+      summaryEl.appendChild(pill);
+    });
+  }
+
+  if (listEl) {
+    listEl.innerHTML = "";
+    results.forEach(({ slotNumber, label, status, statusText }) => {
+      const row = document.createElement("div");
+      row.className = `result-row ${status}`;
+
+      const textBox = document.createElement("div");
+      textBox.className = "result-row-text";
+      const strong = document.createElement("strong");
+      strong.textContent = `Urutan ${slotNumber}`;
+      const span = document.createElement("span");
+      span.textContent = label;
+      textBox.append(strong, span);
+
+      const badge = document.createElement("span");
+      badge.className = `result-badge ${status}`;
+      badge.textContent = statusText;
+
+      row.append(textBox, badge);
+      listEl.appendChild(row);
+    });
+  }
+
+  if (modalEl && typeof modalEl.showPopover === "function") {
+    modalEl.showPopover();
+  }
 }
 
 function counting() {
@@ -224,6 +487,11 @@ function openModal3() {
   document.querySelector("#end2").value = "";
   editTargetPendidikan = null; // Setel ke mode penambahan baru
   document.querySelector(".modal3").showPopover();
+}
+
+function openModal4() {
+  document.querySelector("#sosmed").value = "";
+  document.querySelector(".modal4").showPopover();
 }
 
 function delRow(e) {
@@ -348,6 +616,29 @@ function saveKeahlian() {
   document.querySelector(".modal2").hidePopover();
 }
 
+// --- FUNGSI SAVE MEDIA SOSIAL ---
+function saveSosmed() {
+  const sosmed = document.querySelector("#sosmed").value.trim();
+  if (!sosmed) return;
+
+  const listEl = document.createElement("div");
+  listEl.className = "list";
+
+  const spanEl = document.createElement("span");
+  spanEl.textContent = sosmed;
+
+  const delEl = document.createElement("div");
+  delEl.className = "pointer";
+  delEl.dataset.icon = "../../public/feather/x.svg";
+  delEl.addEventListener("click", delLabel);
+
+  listEl.append(spanEl, delEl);
+  document.querySelector(".sosmed-section .group-list").appendChild(listEl);
+
+  if (typeof feather !== 'undefined') feather.replace();
+  document.querySelector(".modal4").hidePopover();
+}
+
 // --- FUNGSI EKSPOR CETAK & VALIDASI ---
 async function unduh() {
   if (typeof store !== 'undefined') {
@@ -368,6 +659,7 @@ async function unduh() {
   const wadahPengalaman = document.querySelector(".tabel-pengalaman");
   const wadahPendidikan = document.querySelector(".tabel-pendidikan");
   const wadahKeahlian = document.querySelector(".keahlian-section .group-list");
+  const wadahSosmed = document.querySelector(".sosmed-section .group-list");
 
   let isValid = true;
 
@@ -536,10 +828,13 @@ async function unduh() {
     const renderPengalaman = document.querySelector(".p.for-pengalaman .group-list");
     const renderPendidikan = document.querySelector(".p.for-pendidikan .group-list");
     const renderKeahlian = document.querySelector(".p.for-keahlian ul");
+    const sectionSosmed = document.querySelector(".p.for-sosmed");
+    const renderSosmed = document.querySelector(".p.for-sosmed ul");
 
     if (renderPengalaman) renderPengalaman.innerHTML = "";
     if (renderPendidikan) renderPendidikan.innerHTML = "";
     if (renderKeahlian) renderKeahlian.innerHTML = "";
+    if (renderSosmed) renderSosmed.innerHTML = "";
 
     // Looping DOM Pengalaman (Memasukkan data dari timeline ke layout cetak)
     if (wadahPengalaman && renderPengalaman) {
@@ -581,6 +876,24 @@ async function unduh() {
           renderKeahlian.innerHTML += `<li>${spanText.textContent}</li>`;
         }
       });
+    }
+
+    // Looping DOM Media Sosial
+    if (sectionSosmed && renderSosmed) {
+      const sosmedItems = wadahSosmed ? Array.from(wadahSosmed.children) : [];
+      if (sosmedItems.length > 0) {
+        sectionSosmed.style.display = "";
+        sosmedItems.forEach(el => {
+          const spanText = el.querySelector("span");
+          if (spanText) {
+            const li = document.createElement("li");
+            li.textContent = spanText.textContent;
+            renderSosmed.appendChild(li);
+          }
+        });
+      } else {
+        sectionSosmed.style.display = "none";
+      }
     }
   }
 

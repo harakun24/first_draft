@@ -1,5 +1,7 @@
 // FILE: pages/bab-4-media-3/scripts/main.js
 
+initYouTubePlayer("bab-4-media-3");
+
 (() => {
   const $ = id => document.getElementById(id);
   const KEY = "bei-bab4-media3-feature";

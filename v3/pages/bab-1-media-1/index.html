@@ -3,10 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>
-      Bab I media 1 | Menulis Surat Lamaran Kerja dan Daftar Riwayat Hidup yang
-      Mengesankan
-    </title>
+    <title>Bab I media 1 | Menulis Surat Lamaran Kerja</title>
     <link rel="stylesheet" href="./styles/style.css" />
     <link
       rel="shortcut icon"
@@ -118,6 +115,22 @@
                 id="input-kelas"
                 placeholder="Contoh: XII Bahasa 1" />
             </div>
+          </div>
+          <div class="action-buttons" id="top-group">
+            <button class="back" onclick="prevView()">
+              <div data-icon="../../public/feather/youtube.svg"></div>
+              <span>Tonton Ulang Video</span>
+            </button>
+
+            <button class="cek" onclick="check()">
+              <div data-icon="../../public/feather/search.svg"></div>
+              <span>Periksa Jawaban</span>
+            </button>
+
+            <button class="down" onclick="saveResult()">
+              <div data-icon="../../public/feather/arrow-down.svg"></div>
+              <span>Unduh Hasil</span>
+            </button>
           </div>
         </aside>
 
@@ -249,33 +262,7 @@
         </article>
 
         <!-- Keterangan dan tombol aksi -->
-        <aside class="side side-bottom">
-          <!-- <div class="detail">
-            <b>Jenis Kesalahan</b>
-
-            <div class="group-pill">
-              <div class="pill">
-                <div class="ball"></div>
-                <span>Kata tidak baku</span>
-              </div>
-
-              <div class="pill">
-                <div class="ball"></div>
-                <span>Tanda baca</span>
-              </div>
-
-              <div class="pill">
-                <div class="ball"></div>
-                <span>Bahasa formal</span>
-              </div>
-
-              <div class="pill">
-                <div class="ball"></div>
-                <span>Sistematika</span>
-              </div>
-            </div>
-          </div> -->
-
+        <aside class="side side-bottom" id="bottom-group">
           <div class="action-buttons">
             <button class="back" onclick="prevView()">
               <div data-icon="../../public/feather/youtube.svg"></div>

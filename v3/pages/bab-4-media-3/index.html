@@ -696,16 +696,17 @@
                       <b>Materi Tutorial</b>
                     </div>
 
-                    <video id="tutorialVideo" controls hidden>
+                    <!-- <video id="tutorialVideo" controls hidden>
                       <source
                         src="./assets/tutorial-feature.mp4"
                         type="video/mp4" />
-                    </video>
+                    </video> -->
+                    <div id="player"></div>
 
-                    <p id="videoFallback" class="video-fallback">
+                    <!-- <p id="videoFallback" class="video-fallback">
                       Video tutorial belum dipasang. Kamu tetap bisa melanjutkan
                       dengan membaca panduan.
-                    </p>
+                    </p> -->
 
                     <label class="check-option" for="tutorialDone">
                       <input type="checkbox" id="tutorialDone" />
@@ -773,14 +774,13 @@
                 <!-- Header -->
                 <div class="card-heading">
                   <div class="card-title">
-                    <h3 class="feature-step-title">
-                      Kerangka Bantuan AI · Input Manual
-                    </h3>
+                    <h3 class="feature-step-title">Kerangka Bantuan AI</h3>
                   </div>
 
                   <p>
-                    AI tidak tersedia di dalam website. Jika menggunakan alat
-                    eksternal, periksa hasilnya sebelum menyalin.
+                    Gunakan Bantuan AI untuk mengisi data di bawah ini.
+                    Kembangkan instruksi dari contoh, lalu tempel jawaban pada
+                    kolom yang sesuai.
                   </p>
                 </div>
 
@@ -891,13 +891,13 @@
               <div class="feature-form fill-card">
                 <div class="card-heading">
                   <div class="card-title">
-                    <h3 class="feature-step-title">Draf Wawancara Humanis</h3>
+                    <h3 class="feature-step-title">Sesi Wawancara</h3>
                   </div>
 
-                  <p>
+                  <!-- <p>
                     Catat kutipan secara akurat. Nama lengkap narasumber hanya
                     dicantumkan jika izin publikasi sudah diperoleh.
-                  </p>
+                  </p> -->
                 </div>
 
                 <!-- Panduan Pertanyaan -->
@@ -956,21 +956,19 @@
               <div class="feature-form fill-card">
                 <div class="card-heading">
                   <div class="card-title">
-                    <h3 class="feature-step-title">
-                      Konstruksi Anatomi Feature
-                    </h3>
+                    <h3 class="feature-step-title">Konstruksi Anatomi</h3>
                   </div>
 
-                  <p>
+                  <!-- <p>
                     Pilih bagian draf, baca panduan, lalu tulis. Sistem
                     menyimpan draf di browser secara otomatis.
-                  </p>
+                  </p> -->
                 </div>
 
                 <!-- Navigasi Bagian -->
                 <div class="anatomy-panel">
                   <div class="section-title">
-                    <b>Bagian Feature</b>
+                    <b>Bagian</b>
                   </div>
 
                   <div class="feature-anatomy" id="anatomyButtons">
@@ -1050,10 +1048,10 @@
                     <h3 class="feature-step-title">Cek Format Dasar</h3>
                   </div>
 
-                  <p>
+                  <!-- <p>
                     Pemeriksaan ini tidak menilai koherensi, humanisme,
                     estetika, atau ketepatan fakta.
-                  </p>
+                  </p> -->
                 </div>
 
                 <div class="check-panel">
@@ -1186,5 +1184,6 @@
 
     <script src="../../public/scripts/global-script.js"></script>
     <script src="./scripts/main.js"></script>
+    <script src="../../public/scripts/iframe_api.js"></script>
   </body>
 </html>
