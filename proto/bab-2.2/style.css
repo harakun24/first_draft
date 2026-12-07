@@ -1,4 +1,0 @@
-@import "../public/styles/global-style.css";
-
-@import "./styles/style-lg.css";
-@import "./styles/style-md.css" (width<64rem);
