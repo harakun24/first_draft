@@ -263,9 +263,18 @@
           &.cv {
             background-color: #f3f4f6;
             /* padding: var(--2m); */
-            grid-template-columns: 1fr 400px; /* Layout asimetris: Form utama vs Sidebar riwayat */
+            grid-template-columns: minmax(0, 1fr) 400px; /* Layout asimetris: Form utama vs Sidebar riwayat */
             gap: var(--2m);
             font-size: 0.8rem;
+            min-width: 0;
+            max-width: 100%;
+            box-sizing: border-box;
+
+            *,
+            *::before,
+            *::after {
+              box-sizing: border-box;
+            }
 
             align-items: start;
             border-radius: var(--m);
@@ -281,6 +290,8 @@
                 0 2px 4px -1px rgba(0, 0, 0, 0.03);
               display: grid;
               gap: var(--m-2);
+              min-width: 0;
+              max-width: 100%;
             }
 
             .card-header {
@@ -379,6 +390,8 @@
             .sidebar-section {
               display: grid;
               gap: var(--2m);
+              min-width: 0;
+              max-width: 100%;
             }
 
             .btn-icon {
@@ -488,9 +501,15 @@
 
             /* Responsif */
             @media (max-width: 900px) {
-              grid-template-columns: 1fr;
+              grid-template-columns: minmax(0, 1fr);
+              gap: var(--m);
+
+              .card {
+                padding: 16px;
+              }
+
               .form-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
               }
             }
             /* --- TOMBOL UNDUH UTAMA --- */
@@ -558,6 +577,7 @@
 }
 
 .modal {
+  box-sizing: border-box;
   border: none;
   background-color: #ffffff;
   color: #1f2937;
@@ -566,10 +586,15 @@
   box-shadow:
     0 20px 25px -5px rgba(0, 0, 0, 0.1),
     0 10px 10px -5px rgba(0, 0, 0, 0.04);
-  width: 90%;
-  max-width: 440px; /* Batasi lebar maksimal agar proporsional di desktop */
-  position: absolute;
-  place-self: center;
+  width: min(92vw, 440px);
+  max-width: calc(100vw - 24px);
+  height: fit-content;
+  max-height: 90dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  position: fixed;
+  inset: 0;
+  margin: auto;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   opacity: 0;
   transform: scale(0.95);
@@ -676,7 +701,8 @@
   }
 
   &.result-modal {
-    max-width: 520px;
+    width: min(92vw, 520px);
+    max-width: calc(100vw - 24px);
 
     .result-summary {
       display: flex;
