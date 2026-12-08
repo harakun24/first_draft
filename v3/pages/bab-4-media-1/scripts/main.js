@@ -151,6 +151,7 @@ function closeBudaya() {
 function markAsLearned() {
   if (currentRegion) {
     exploredRegions.add(currentRegion);
+    pinMarkers.get(currentRegion)?.setStyle({ fillColor: "#22c55e" });
     updateProgressUI();
   }
   closeBudaya();
@@ -238,6 +239,8 @@ const attribution =
 
 // Koordinat contoh lokasi budaya.
 // Silakan sesuaikan dengan titik lokasi acara sebenarnya.
+const pinMarkers = new Map();
+
 const culturalPins = [
   {
     key: "sumatra",
@@ -261,7 +264,7 @@ const culturalPins = [
     region: "Kalimantan Timur",
     lat: -0.5022,
     lng: 117.1536,
-    color: "#3b82f6"
+    color: "#ef4444"
   },
   {
     key: "sulawesi",
@@ -269,7 +272,7 @@ const culturalPins = [
     region: "Tana Toraja",
     lat: -3.0753,
     lng: 119.7426,
-    color: "#3b82f6"
+    color: "#ef4444"
   },
   {
     key: "bali",
@@ -277,7 +280,7 @@ const culturalPins = [
     region: "Lingsar, Lombok",
     lat: -8.5767,
     lng: 116.1426,
-    color: "#3b82f6"
+    color: "#ef4444"
   },
   {
     key: "papua",
@@ -285,7 +288,7 @@ const culturalPins = [
     region: "Wamena",
     lat: -4.0953,
     lng: 138.9533,
-    color: "#3b82f6"
+    color: "#ef4444"
   }
 ];
 
@@ -315,11 +318,13 @@ function renderCulturalPins() {
         radius: 7,
         color: "#ffffff",
         weight: 3,
-        fillColor: pin.color,
+        fillColor: exploredRegions.has(pin.key) ? "#22c55e" : pin.color,
         fillOpacity: 1,
         opacity: 1
       }
     ).addTo(layer);
+
+    pinMarkers.set(pin.key, marker);
 
     // Label saat hover di desktop.
     marker.bindTooltip(pin.title, {

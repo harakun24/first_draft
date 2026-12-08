@@ -23,13 +23,19 @@ const youtubeVideos = {
   "bab-4-media-4": "sJBDGNwQbs8",
 };
 
+function sanitizeSvg(svgText) {
+  return svgText
+    .replace(/<!--\s*Code injected by live-server\s*-->[\s\S]*?<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<script[\s\S]*?<\/script>/gi, "");
+}
+
 function fillIcon(el) {
   const path = el.dataset.icon;
   if (!path) return;
 
   const cachedSvg = sessionStorage.getItem(path);
   if (cachedSvg) {
-    el.innerHTML = cachedSvg;
+    el.innerHTML = sanitizeSvg(cachedSvg);
     clean();
     return;
   }
@@ -38,14 +44,10 @@ function fillIcon(el) {
     pendingRequests[path] = fetch(path)
       .then(res => res.text())
       .then(res => {
-        // console.log({ status: "not cached", path });
-        if (path == "../../public/feather/monitor.svg") {
-
-        }
-        // const cleaned = res.replace(/\s*(width|height)="[^"]*"/gi, '');
-        sessionStorage.setItem(path, res);
+        const cleaned = sanitizeSvg(res);
+        sessionStorage.setItem(path, cleaned);
         delete pendingRequests[path];
-        return res;
+        return cleaned;
       });
   }
 
@@ -54,9 +56,9 @@ function fillIcon(el) {
     clean();
   });
   function clean() {
-
-    el.querySelector("svg").removeAttribute("width");
-    el.querySelector("svg").removeAttribute("height");
+    el.querySelectorAll("script").forEach(s => s.remove());
+    el.querySelector("svg")?.removeAttribute("width");
+    el.querySelector("svg")?.removeAttribute("height");
   }
 }
 
@@ -474,6 +476,133 @@ function getDate() {
 
   return `${hari}, ${tanggal}`
 }
+
+function initMobileVideoGuide() {
+  if (/bab-4-media-[2-5]/.test(window.location.pathname)) return;
+
+  const playerEl = document.getElementById("player");
+  const segmenTab = document.querySelector(".segmen-tab");
+  if (!playerEl || !segmenTab) return;
+
+  const videoArea = playerEl.closest(".area.video");
+  if (videoArea && videoArea.querySelector(".action-footer, .mobile-video-guide")) {
+    return;
+  }
+  if (!videoArea && playerEl.parentElement?.querySelector(".mobile-video-guide")) {
+    return;
+  }
+
+  const formatTime = (sec) => {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+  };
+
+  const pageTitle = document.querySelector(".title-page p")?.textContent.trim()
+    || "Simak video pengantar berikut sebelum melanjutkan ke tahap berikutnya.";
+
+  const guide = document.createElement("div");
+  guide.className = "mobile-video-guide";
+
+  const header = document.createElement("div");
+  header.className = "mvg-header";
+  header.innerHTML = `
+    <span class="mvg-tag">Panduan Menonton</span>
+    <h4>Materi Video</h4>
+    <p></p>
+  `;
+  header.querySelector("p").textContent = pageTitle;
+  guide.appendChild(header);
+
+  const timeSegmens = Array.from(segmenTab.querySelectorAll(".segmen[data-time]"));
+  const jumpSegmens = Array.from(segmenTab.querySelectorAll(".segmen[data-jump]"));
+  const nextBtn = segmenTab.querySelector(".next");
+
+  if (timeSegmens.length > 0) {
+    const chips = document.createElement("div");
+    chips.className = "mvg-chips";
+
+    const chipMap = [];
+    timeSegmens.forEach(seg => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mvg-chip";
+      const label = seg.querySelector("span")?.textContent.trim() || seg.textContent.trim();
+
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = label;
+      const timeSpan = document.createElement("span");
+      timeSpan.className = "mvg-time";
+      timeSpan.textContent = formatTime(seg.dataset.time);
+
+      btn.append(labelSpan, timeSpan);
+      btn.addEventListener("click", () => seg.click());
+      chips.appendChild(btn);
+      chipMap.push({ seg, btn });
+    });
+
+    const syncChips = () => {
+      chipMap.forEach(({ seg, btn }) => {
+        btn.classList.toggle("active", seg.classList.contains("active"));
+      });
+    };
+    syncChips();
+
+    const chipObserver = new MutationObserver(syncChips);
+    chipObserver.observe(segmenTab, {
+      attributes: true,
+      attributeFilter: ["class"],
+      subtree: true,
+    });
+
+    guide.appendChild(chips);
+  } else {
+    const otherSegmens = jumpSegmens.filter(seg => seg.dataset.jump !== "video");
+    if (otherSegmens.length > 0) {
+      const chips = document.createElement("div");
+      chips.className = "mvg-chips";
+
+      otherSegmens.forEach(seg => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mvg-chip";
+        const label = seg.querySelector("span")?.textContent.trim() || seg.textContent.trim();
+        btn.textContent = label;
+        btn.addEventListener("click", () => seg.click());
+        chips.appendChild(btn);
+      });
+      guide.appendChild(chips);
+    }
+  }
+
+  if (nextBtn) {
+    const cta = document.createElement("button");
+    cta.type = "button";
+    cta.className = "mvg-cta";
+    const nextLabel = nextBtn.querySelector("span, b")?.textContent.trim()
+      || nextBtn.textContent.trim()
+      || "Lanjutkan";
+    cta.textContent = nextLabel;
+    cta.addEventListener("click", () => nextBtn.click());
+    guide.appendChild(cta);
+  } else {
+    const firstNext = jumpSegmens.find(seg => seg.dataset.jump !== "video");
+    if (firstNext) {
+      const cta = document.createElement("button");
+      cta.type = "button";
+      cta.className = "mvg-cta";
+      const nextLabel = firstNext.querySelector("span")?.textContent.trim() || "Berikutnya";
+      cta.textContent = `Lanjut ke ${nextLabel} →`;
+      cta.addEventListener("click", () => firstNext.click());
+      guide.appendChild(cta);
+    }
+  }
+
+  playerEl.insertAdjacentElement("afterend", guide);
+}
+
+initMobileVideoGuide();
 
 function printPage() {
   document.body.classList.add("print");

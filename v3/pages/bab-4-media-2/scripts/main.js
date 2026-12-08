@@ -146,7 +146,7 @@ function checkTimestamp() {
     analisisKeduaSelesai: state.completed[2]
   });
 
-  // Jeda pertama: 03:15
+  // Jeda pertama: 00:34
   if (currentTime >= 195 && !state.completed[1]) {
     if (!state.triggered[1]) {
       state.triggered[1] = true;
@@ -155,7 +155,7 @@ function checkTimestamp() {
       player.pauseVideo();
 
       $("video-notice").textContent =
-        "Jeda 03:15 tercapai. Lengkapi analisis pertama.";
+        "Jeda 00:34 tercapai. Lengkapi analisis pertama.";
 
       persist();
       go("analisis1");
@@ -164,7 +164,7 @@ function checkTimestamp() {
     return;
   }
 
-  // Jeda kedua: 06:45
+  // Jeda kedua: 01:08
   if (currentTime >= 405 && state.completed[1] && !state.completed[2]) {
     console.log("Pemicu analisis kedua aktif.");
 
@@ -174,7 +174,7 @@ function checkTimestamp() {
     player.pauseVideo();
 
     $("video-notice").textContent =
-      "Jeda 06:45 tercapai. Lengkapi analisis kedua.";
+      "Jeda 01:08 tercapai. Lengkapi analisis kedua.";
 
     persist();
     updateNavigation();
@@ -302,14 +302,14 @@ function go(view) {
   if (view === "analisis1" &&
     !state.unlocked[1] &&
     !state.completed[1]) {
-    alert("Tonton video hingga timestamp 03:15 terlebih dahulu.");
+    alert("Tonton video hingga timestamp 00:34 terlebih dahulu.");
     return;
   }
 
   if (view === "analisis2" &&
     !state.unlocked[2] &&
     !state.completed[2]) {
-    alert("Selesaikan analisis pertama dan tonton hingga 06:45.");
+    alert("Selesaikan analisis pertama dan tonton hingga 01:08.");
     return;
   }
 
@@ -411,7 +411,7 @@ document.querySelectorAll("[data-seek]").forEach(button => {
     const seconds = Number(button.dataset.seek);
 
     if (seconds === 405 && !state.completed[1]) {
-      alert("Selesaikan analisis 03:15 terlebih dahulu.");
+      alert("Selesaikan analisis 00:34 terlebih dahulu.");
       return;
     }
 
@@ -463,9 +463,9 @@ function saveFirst() {
   go("video");
 
   $("video-notice").textContent =
-    "Analisis pertama tersimpan. Video dilanjutkan menuju jeda 06:45.";
+    "Analisis pertama tersimpan. Video dilanjutkan menuju jeda 01:08.";
 
-  // Lanjutkan video dari timestamp 03:15.
+  // Lanjutkan video dari timestamp 00:34.
   if (player && typeof player.seekTo === "function") {
     player.seekTo(195, true);
     player.playVideo();
@@ -690,13 +690,13 @@ function downloadPDF() {
       <div><small>Tanggal pengerjaan</small><strong>${escapeHtml(date)}</strong></div>
     </div>
 
-    <div class="m2-print-bar">ANALISIS 1 · TIMESTAMP 03:15</div>
+    <div class="m2-print-bar">ANALISIS 1 · TIMESTAMP 00:34</div>
 
     ${makePrintSection("01", "Kategori", state.data.kategori1)}
     ${makePrintSection("02", "Alasan analisis", state.data.alasan1)}
     ${makePrintSection("03", "Bukti dari tayangan", state.data.bukti1)}
 
-    <div class="m2-print-bar">ANALISIS 2 · TIMESTAMP 06:45</div>
+    <div class="m2-print-bar">ANALISIS 2 · TIMESTAMP 01:08</div>
 
     ${makePrintSection("04", "Mengapa", state.data.mengapa)}
     ${makePrintSection("05", "Bagaimana", state.data.bagaimana)}
@@ -706,8 +706,8 @@ function downloadPDF() {
     <div class="m2-print-bar">STATUS KELENGKAPAN</div>
 
     <div class="m2-print-status">
-      <div>✓ Analisis 03:15 telah disimpan</div>
-      <div>✓ Analisis 06:45 telah disimpan</div>
+      <div>✓ Analisis 00:34 telah disimpan</div>
+      <div>✓ Analisis 01:08 telah disimpan</div>
       <div>✓ Identitas siswa telah dilengkapi</div>
     </div>
 
