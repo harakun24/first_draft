@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Bab I media 1 | Menulis Surat Lamaran Kerja</title>
-    <link rel="stylesheet" href="./styles/style.css?v=20261229-yt-mobile" />
+    <link rel="stylesheet" href="./styles/style.css?v=20261229-fullscreen-popup" />
     <link rel="stylesheet" href="../../public/styles/book-close.css" />
     <link
       rel="shortcut icon"
@@ -85,7 +85,87 @@
             <span>Mulai Koreksi</span>
           </button>
         </div>
-        <div id="player"></div>
+        <div class="video-player-stage" id="video-player-stage">
+          <div id="player"></div>
+          <button
+            type="button"
+            class="video-fullscreen-btn"
+            id="video-fullscreen-btn"
+            aria-label="Tampilkan video layar penuh"
+            aria-pressed="false"
+            title="Layar penuh">
+            <svg class="icon-expand" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3" />
+            </svg>
+            <svg class="icon-compress" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M21 16h-3a2 2 0 0 0-2 2v3M3 16h3a2 2 0 0 1 2 2v3" />
+            </svg>
+            <span class="video-fullscreen-label">Layar penuh</span>
+          </button>
+              <div class="modal quiz-modal" popover id="quiz-modal">
+      <button
+        type="button"
+        class="close-btn pointer"
+        onclick="toggleModal()"
+        aria-label="Tutup modal">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <div class="modal-header">
+        <span class="quiz-badge">Pertanyaan Kuis</span>
+
+        <h3 class="modal-title question">
+          Bagian surat lamaran pekerjaan yang berisi nama, alamat, nomor
+          telepon, dan email pelamar disebut ...
+        </h3>
+      </div>
+
+      <div class="opsi">
+        <button
+          type="button"
+          class="pointer btn-opsi"
+          data-value="a"
+          data-key="0"
+          data-answer="true"
+          onclick="answer(this)">
+          <span class="opt-letter">A</span>
+          <span class="opt-text">Identitas pelamar</span>
+        </button>
+
+        <button
+          type="button"
+          class="pointer btn-opsi"
+          data-value="b"
+          data-key="0"
+          data-answer="false"
+          onclick="answer(this)">
+          <span class="opt-letter">B</span>
+          <span class="opt-text">Isi surat</span>
+        </button>
+
+        <button
+          type="button"
+          class="pointer btn-opsi"
+          data-value="c"
+          data-key="0"
+          data-answer="false"
+          onclick="answer(this)">
+          <span class="opt-letter">C</span>
+          <span class="opt-text">Salam penutup</span>
+        </button>
+      </div>
+    </div>
+        </div>
       </div>
       <div class="view" data-view="2">
         <!-- Petunjuk dan identitas -->
@@ -410,69 +490,6 @@
     <div class="footer">
       <p>&copy; BEI 2026</p>
     </div>
-    <div class="modal quiz-modal" popover id="quiz-modal">
-      <button
-        type="button"
-        class="close-btn pointer"
-        onclick="toggleModal()"
-        aria-label="Tutup modal">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-          stroke-linecap="round"
-          stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-
-      <div class="modal-header">
-        <span class="quiz-badge">Pertanyaan Kuis</span>
-
-        <h3 class="modal-title question">
-          Bagian surat lamaran pekerjaan yang berisi nama, alamat, nomor
-          telepon, dan email pelamar disebut ...
-        </h3>
-      </div>
-
-      <div class="opsi">
-        <button
-          type="button"
-          class="pointer btn-opsi"
-          data-value="a"
-          data-key="0"
-          data-answer="true"
-          onclick="answer(this)">
-          <span class="opt-letter">A</span>
-          <span class="opt-text">Identitas pelamar</span>
-        </button>
-
-        <button
-          type="button"
-          class="pointer btn-opsi"
-          data-value="b"
-          data-key="0"
-          data-answer="false"
-          onclick="answer(this)">
-          <span class="opt-letter">B</span>
-          <span class="opt-text">Isi surat</span>
-        </button>
-
-        <button
-          type="button"
-          class="pointer btn-opsi"
-          data-value="c"
-          data-key="0"
-          data-answer="false"
-          onclick="answer(this)">
-          <span class="opt-letter">C</span>
-          <span class="opt-text">Salam penutup</span>
-        </button>
-      </div>
-    </div>
     <div class="table report-document">
       <!-- KOP HEADER DOKUMEN (Mengikuti Format Baru) -->
       <div class="report-header">
@@ -576,7 +593,7 @@
     <script src="../../public/scripts/html2canvas.min_2.js"></script>
     <script src="../../public/scripts/jspdf.umd.min_2.js"></script>
     <script src="../../public/scripts/global-script.js?v=20261229-yt-mobile"></script>
-    <script src="./scripts/main.js"></script>
+    <script src="./scripts/main.js?v=20261229-fullscreen-popup"></script>
     <script src="./scripts/koreksi.js"></script>
     <script src="../../public/scripts/book-close.js"></script>
   </body>

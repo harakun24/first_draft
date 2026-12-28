@@ -4,12 +4,97 @@ let answeredList = [];
 let animId;
 
 initYouTubePlayer("bab-1-media-1", {
+  // Fullscreen dikelola oleh wrapper halaman agar popup timestamp
+  // tetap berada di dokumen yang sama dengan elemen fullscreen.
+  playerVars: {
+    fs: 0,
+    playsinline: 1
+  },
   events: {
     onStateChange: onPlayerStateChange
   }
 });
 
-const modal = document.querySelector(".modal");
+const modal = document.querySelector("#quiz-modal");
+const videoStage = document.getElementById("video-player-stage");
+const fullscreenButton = document.getElementById("video-fullscreen-btn");
+let pseudoFullscreenActive = false;
+
+function syncFullscreenButton() {
+  if (!fullscreenButton || !videoStage) return;
+
+  const isFullscreen =
+    document.fullscreenElement === videoStage || pseudoFullscreenActive;
+
+  fullscreenButton.setAttribute("aria-pressed", String(isFullscreen));
+  fullscreenButton.setAttribute(
+    "aria-label",
+    isFullscreen ? "Keluar dari layar penuh" : "Tampilkan video layar penuh"
+  );
+  fullscreenButton.title = isFullscreen ? "Keluar dari layar penuh" : "Layar penuh";
+
+  const label = fullscreenButton.querySelector(".video-fullscreen-label");
+  if (label) label.textContent = isFullscreen ? "Keluar" : "Layar penuh";
+}
+
+async function toggleVideoFullscreen() {
+  if (!videoStage) return;
+
+  if (document.fullscreenElement === videoStage) {
+    try {
+      await document.exitFullscreen();
+    } catch (error) {
+      console.error("Gagal keluar dari fullscreen:", error);
+    }
+    return;
+  }
+
+  if (pseudoFullscreenActive) {
+    pseudoFullscreenActive = false;
+    videoStage.classList.remove("is-pseudo-fullscreen");
+    document.body.classList.remove("video-pseudo-fullscreen");
+    syncFullscreenButton();
+    return;
+  }
+
+  try {
+    if (typeof videoStage.requestFullscreen !== "function") {
+      throw new Error("Fullscreen API tidak tersedia pada browser ini.");
+    }
+
+    await videoStage.requestFullscreen({ navigationUI: "hide" });
+  } catch (error) {
+    // Fallback jika browser menolak fullscreen native pada elemen pembungkus.
+    console.warn("Fullscreen native gagal, menggunakan mode layar penuh halaman:", error);
+    pseudoFullscreenActive = true;
+    videoStage.classList.add("is-pseudo-fullscreen");
+    document.body.classList.add("video-pseudo-fullscreen");
+  }
+
+  syncFullscreenButton();
+}
+
+fullscreenButton?.addEventListener("click", toggleVideoFullscreen);
+
+document.addEventListener("fullscreenchange", () => {
+  if (document.fullscreenElement !== videoStage) {
+    pseudoFullscreenActive = false;
+    videoStage?.classList.remove("is-pseudo-fullscreen");
+    document.body.classList.remove("video-pseudo-fullscreen");
+  }
+  syncFullscreenButton();
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && pseudoFullscreenActive) {
+    pseudoFullscreenActive = false;
+    videoStage?.classList.remove("is-pseudo-fullscreen");
+    document.body.classList.remove("video-pseudo-fullscreen");
+    syncFullscreenButton();
+  }
+});
+
+syncFullscreenButton();
 
 function jumpSegmen(e) {
   if (!player) return;
@@ -307,9 +392,13 @@ function watchProgress() {
 }
 
 function toggleModal(data = null, key = null) {
-  if (!data)
-    modal.togglePopover();
   if (!modal) return;
+
+  // Pemanggilan tanpa data berarti tombol tutup: jangan langsung membuka lagi.
+  if (!data) {
+    if (modal.matches(":popover-open")) modal.hidePopover();
+    return;
+  }
 
   if (data.Questions && data.Questions.length > 0) {
     const randomIndex = Math.floor(Math.random() * data.Questions.length);

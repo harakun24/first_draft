@@ -1629,3 +1629,137 @@
 #bottom-group {
   display: none;
 }
+
+
+/* =====================================================
+   VIDEO STAGE + FULLSCREEN UNTUK POPUP TIMESTAMP
+   Fullscreen berada pada dokumen halaman, bukan iframe YouTube.
+===================================================== */
+.video-player-stage {
+  position: relative;
+  width: 100%;
+  min-width: 200px;
+  min-height: 200px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #000;
+}
+
+.video-player-stage > #player {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 200px !important;
+  min-height: 200px !important;
+  max-width: none !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  border-radius: inherit;
+  background: #000;
+}
+
+.video-fullscreen-btn {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.82);
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.video-fullscreen-btn svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.video-fullscreen-btn .icon-compress {
+  display: none;
+}
+
+.video-player-stage:fullscreen,
+.video-player-stage.is-pseudo-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483000 !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  aspect-ratio: auto !important;
+  overflow: hidden !important;
+  border-radius: 0 !important;
+  background: #000 !important;
+}
+
+.video-player-stage:fullscreen > #player,
+.video-player-stage.is-pseudo-fullscreen > #player {
+  width: min(100vw, 177.7778dvh) !important;
+  height: min(100dvh, 56.25vw) !important;
+  min-width: 200px !important;
+  min-height: 200px !important;
+  aspect-ratio: 16 / 9 !important;
+  border-radius: 0 !important;
+}
+
+.video-player-stage:fullscreen .video-fullscreen-btn .icon-expand,
+.video-player-stage.is-pseudo-fullscreen .video-fullscreen-btn .icon-expand {
+  display: none;
+}
+
+.video-player-stage:fullscreen .video-fullscreen-btn .icon-compress,
+.video-player-stage.is-pseudo-fullscreen .video-fullscreen-btn .icon-compress {
+  display: block;
+}
+
+body.video-pseudo-fullscreen {
+  overflow: hidden !important;
+}
+
+@media (max-width: 900px) {
+  .video-player-stage {
+    width: 100% !important;
+    min-height: 200px;
+    aspect-ratio: 16 / 9;
+  }
+
+  .video-fullscreen-btn {
+    right: 8px;
+    bottom: 8px;
+    min-height: 36px;
+    padding: 8px 10px;
+  }
+}
+
+@media print {
+  .video-fullscreen-btn {
+    display: none !important;
+  }
+}

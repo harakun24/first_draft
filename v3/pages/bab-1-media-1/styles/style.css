@@ -1,5 +1,5 @@
 @import url(../../../public/styles/global-style.css?v=20261229-yt-mobile) layer(base);
 
-@import "./main.css";
+@import "./main.css?v=20261229-fullscreen-popup";
 @import "./medium.css" (width<48rem);
 @import "./mobile.css" (width<40rem);
