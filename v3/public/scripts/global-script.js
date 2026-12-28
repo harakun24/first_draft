@@ -424,8 +424,8 @@ function initYouTubePlayer(pageKey, options = {}) {
   const {
     elementId = "player",
     subKey = null,
-    width = "100%",
-    height = "100%",
+    width,
+    height,
     playerVars,
     events,
     onUnavailable,
@@ -438,15 +438,128 @@ function initYouTubePlayer(pageKey, options = {}) {
       return;
     }
 
+    const container = document.getElementById(elementId);
+    if (!container) {
+      console.error(`YouTube player container #${elementId} tidak ditemukan.`);
+      if (typeof onUnavailable === "function") onUnavailable();
+      return;
+    }
+
+    // #player selalu menjadi wadah responsif. API hanya menerima target di dalamnya.
+    container.classList.add("youtube-player-container");
+    const containerStyle = window.getComputedStyle(container);
+    if (containerStyle.position === "static") {
+      container.style.position = "relative";
+    }
+
+    // Jangan mengukur elemen ketika masih tersembunyi atau layout belum selesai.
+    const ensureContainerSize = () => {
+      const rect = container.getBoundingClientRect();
+
+      // YouTube requires a viewport of at least 200 x 200 CSS pixels.
+      if (rect.width < 200) container.style.minWidth = "200px";
+      if (rect.height < 200) container.style.minHeight = "200px";
+
+      if (rect.width <= 0 || rect.height <= 0) {
+        if (!container.style.aspectRatio) {
+          container.style.aspectRatio = "16 / 9";
+        }
+        if (!container.style.minHeight) {
+          container.style.minHeight = "200px";
+        }
+      }
+
+      return container.getBoundingClientRect();
+    };
+
+    ensureContainerSize();
+
+    let target = container.querySelector(":scope > .youtube-player-target");
+    if (!target) {
+      target = document.createElement("div");
+      target.className = "youtube-player-target";
+      container.appendChild(target);
+    }
+
+    const getContainerDimensions = () => {
+      const rect = container.getBoundingClientRect();
+      const measuredWidth = Math.round(rect.width);
+      const measuredHeight = Math.round(rect.height);
+      if (measuredWidth <= 0 || measuredHeight <= 0) return null;
+      return {
+        width: Math.max(200, measuredWidth),
+        height: Math.max(200, measuredHeight),
+      };
+    };
+
+    const initialSize = getContainerDimensions();
+    const toDimension = (value, fallback) => {
+      const numericValue = Number(value);
+      return Number.isFinite(numericValue) && numericValue > 0
+        ? Math.round(numericValue)
+        : fallback;
+    };
+
+    const userOnReady = events?.onReady;
+    const configuredEvents = {
+      ...(events || {}),
+      onReady(event) {
+        const syncPlayerSize = () => {
+          const size = getContainerDimensions();
+          if (!size) return;
+
+          // setSize memperbarui atribut dimensi milik YouTube IFrame API.
+          if (player && typeof player.setSize === "function") {
+            player.setSize(size.width, size.height);
+          }
+
+          // Paksa iframe sebenarnya mengisi wadah, bukan hanya target placeholder.
+          const iframe = player?.getIframe?.() || container.querySelector("iframe");
+          if (iframe) {
+            iframe.style.setProperty("display", "block", "important");
+            iframe.style.setProperty("position", "absolute", "important");
+            iframe.style.setProperty("top", "0", "important");
+            iframe.style.setProperty("left", "0", "important");
+            iframe.style.setProperty("width", `${size.width}px`, "important");
+            iframe.style.setProperty("height", `${size.height}px`, "important");
+            iframe.style.setProperty("max-width", "none", "important");
+            iframe.style.setProperty("max-height", "none", "important");
+            iframe.style.setProperty("border", "0", "important");
+          }
+        };
+
+        // Sinkronkan setelah iframe tersedia dan setiap kali wadah berubah ukuran.
+        syncPlayerSize();
+        requestAnimationFrame(syncPlayerSize);
+        requestAnimationFrame(() => requestAnimationFrame(syncPlayerSize));
+
+        if (typeof ResizeObserver === "function") {
+          if (container.__youtubePlayerResizeObserver) {
+            container.__youtubePlayerResizeObserver.disconnect();
+          }
+          const resizeObserver = new ResizeObserver(syncPlayerSize);
+          resizeObserver.observe(container);
+          container.__youtubePlayerResizeObserver = resizeObserver;
+        } else {
+          window.addEventListener("resize", syncPlayerSize, { passive: true });
+          window.addEventListener("orientationchange", syncPlayerSize, { passive: true });
+        }
+
+        if (typeof userOnReady === "function") {
+          userOnReady.call(this, event);
+        }
+      },
+    };
+
     const config = {
       videoId: getYouTubeId(pageKey, subKey),
-      width,
-      height,
+      width: toDimension(width, initialSize?.width || 640),
+      height: toDimension(height, initialSize?.height || 360),
+      events: configuredEvents,
     };
     if (playerVars) config.playerVars = playerVars;
-    if (events) config.events = events;
 
-    player = new YT.Player(elementId, config);
+    player = new YT.Player(target, config);
   };
 
   window.onYouTubeIframeAPIReady = createPlayer;

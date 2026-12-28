@@ -1020,6 +1020,52 @@ body:has(:popover-open) {
   }
 }
 
+/*
+ * YouTube IFrame API membuat iframe sendiri. Aturan ini berlaku untuk iframe
+ * di semua tingkat turunan karena struktur internal API dapat berubah.
+ */
+#player.youtube-player-container {
+  position: relative !important;
+  /* YouTube mensyaratkan viewport iframe minimal 200 x 200 px. */
+  min-width: 200px !important;
+  min-height: 200px !important;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Beberapa halaman membungkus #player di dalam video-frame 16:9.
+   Tinggi parent juga harus memenuhi batas minimum YouTube agar iframe
+   tidak terpotong oleh overflow:hidden pada wrapper. */
+.video-frame:has(> #player.youtube-player-container) {
+  min-height: 200px !important;
+}
+
+#player.youtube-player-container > .youtube-player-target {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0;
+  min-height: 0;
+}
+
+#player.youtube-player-container iframe,
+#player.youtube-player-container > iframe {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 100% !important;
+  min-height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  border: 0 !important;
+  pointer-events: auto !important;
+}
+
 .mobile-video-guide {
   display: none;
 }
